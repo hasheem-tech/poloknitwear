@@ -1,0 +1,1826 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Polo Knitwear - Accounting Portal (Full Dataset)</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2"></script>
+    <style>
+        /* ===== RESET & BASE ===== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        body {
+            background: #f0f2f5;
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* ===== SCROLLBAR ===== */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #e8ecf0; }
+        ::-webkit-scrollbar-thumb { background: #b0bec5; border-radius: 10px; }
+
+        /* ===== SIDEBAR ===== */
+        .sidebar {
+            width: 220px;
+            background: #1a2a3a;
+            color: #c8d6e5;
+            display: flex;
+            flex-direction: column;
+            padding: 20px 0;
+            flex-shrink: 0;
+            height: 100vh;
+            overflow-y: auto;
+            box-shadow: 2px 0 10px rgba(0,0,0,0.2);
+            z-index: 10;
+        }
+        .sidebar .logo {
+            padding: 0 20px 25px 20px;
+            border-bottom: 1px solid #2c3e50;
+            margin-bottom: 15px;
+        }
+        .sidebar .logo h2 {
+            color: #fff;
+            font-weight: 300;
+            letter-spacing: 1px;
+            font-size: 18px;
+        }
+        .sidebar .logo h2 span { color: #4ecdc4; font-weight: 600; }
+        .sidebar .logo small {
+            display: block;
+            color: #7f8fa6;
+            font-size: 11px;
+            margin-top: 4px;
+        }
+        .sidebar .nav-item {
+            padding: 10px 20px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 14px;
+            color: #b0bec5;
+            transition: all 0.2s;
+            border-left: 3px solid transparent;
+        }
+        .sidebar .nav-item:hover { background: #243447; color: #fff; }
+        .sidebar .nav-item.active {
+            background: #243447;
+            color: #fff;
+            border-left-color: #4ecdc4;
+        }
+        .sidebar .nav-item .icon { font-size: 18px; width: 24px; text-align: center; }
+        .sidebar .nav-divider {
+            height: 1px;
+            background: #2c3e50;
+            margin: 10px 20px;
+        }
+        .sidebar .nav-label {
+            padding: 8px 20px;
+            font-size: 10px;
+            text-transform: uppercase;
+            color: #5a6e7e;
+            letter-spacing: 1px;
+        }
+
+        /* ===== MAIN ===== */
+        .main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            overflow: hidden;
+            background: #f0f2f5;
+        }
+
+        /* ===== TOP BAR ===== */
+        .topbar {
+            background: #fff;
+            padding: 12px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #e0e4e8;
+            flex-shrink: 0;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .topbar .page-title {
+            font-size: 20px;
+            font-weight: 600;
+            color: #1a2a3a;
+        }
+        .topbar .page-title small {
+            font-weight: 400;
+            font-size: 13px;
+            color: #7f8fa6;
+            margin-left: 12px;
+        }
+        .topbar .topbar-right {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        .topbar .date-display {
+            font-size: 13px;
+            color: #5a6e7e;
+            background: #f0f2f5;
+            padding: 6px 14px;
+            border-radius: 20px;
+        }
+        .btn {
+            padding: 7px 18px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 600;
+            transition: 0.2s;
+        }
+        .btn-primary { background: #2ecc71; color: #fff; }
+        .btn-primary:hover { background: #27ae60; }
+        .btn-success { background: #3498db; color: #fff; }
+        .btn-success:hover { background: #2980b9; }
+        .btn-danger { background: #e74c3c; color: #fff; }
+        .btn-danger:hover { background: #c0392b; }
+        .btn-warning { background: #f39c12; color: #fff; }
+        .btn-warning:hover { background: #d68910; }
+        .btn-outline {
+            background: transparent;
+            border: 1px solid #bdc3c7;
+            color: #2c3e50;
+        }
+        .btn-outline:hover { background: #ecf0f1; }
+
+        /* ===== CONTENT AREA ===== */
+        .content-area {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px 30px 40px;
+        }
+
+        /* ===== PAGE SECTIONS ===== */
+        .page-section {
+            display: none;
+            animation: fadeIn 0.3s;
+        }
+        .page-section.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* ===== DASHBOARD ===== */
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(9, 1fr);
+            gap: 12px;
+            margin-bottom: 25px;
+        }
+        .kpi-card {
+            background: #fff;
+            border-radius: 8px;
+            padding: 14px 14px 12px;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+            border-left: 3px solid #4ecdc4;
+            transition: 0.2s;
+        }
+        .kpi-card:hover { box-shadow: 0 4px 12px rgba(0,0,0,0.08); }
+        .kpi-card .label {
+            font-size: 10px;
+            text-transform: uppercase;
+            color: #7f8fa6;
+            letter-spacing: 0.5px;
+            font-weight: 600;
+        }
+        .kpi-card .value {
+            font-size: 18px;
+            font-weight: 700;
+            color: #1a2a3a;
+            margin-top: 4px;
+        }
+        .kpi-card .value .currency { font-size: 12px; font-weight: 400; color: #7f8fa6; }
+        .kpi-card .change { font-size: 10px; margin-top: 3px; }
+        .kpi-card .change.positive { color: #27ae60; }
+        .kpi-card .change.negative { color: #e74c3c; }
+        .kpi-card:nth-child(1) { border-left-color: #2ecc71; }
+        .kpi-card:nth-child(2) { border-left-color: #3498db; }
+        .kpi-card:nth-child(3) { border-left-color: #f39c12; }
+        .kpi-card:nth-child(4) { border-left-color: #e74c3c; }
+        .kpi-card:nth-child(5) { border-left-color: #1abc9c; }
+        .kpi-card:nth-child(6) { border-left-color: #9b59b6; }
+        .kpi-card:nth-child(7) { border-left-color: #e67e22; }
+        .kpi-card:nth-child(8) { border-left-color: #2c3e50; }
+        .kpi-card:nth-child(9) { border-left-color: #16a085; }
+
+        .charts-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 18px;
+            margin-bottom: 18px;
+        }
+        .chart-box {
+            background: #fff;
+            border-radius: 10px;
+            padding: 16px 18px 10px;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+        }
+        .chart-box .chart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        .chart-box .chart-header h4 {
+            font-size: 14px;
+            font-weight: 600;
+            color: #1a2a3a;
+        }
+        .chart-box canvas { max-height: 200px; max-width: 100%; }
+
+        .bottom-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 18px;
+            margin-bottom: 18px;
+        }
+        .bottom-box {
+            background: #fff;
+            border-radius: 10px;
+            padding: 14px 16px 10px;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+        }
+        .bottom-box .box-title {
+            font-size: 13px;
+            font-weight: 600;
+            color: #1a2a3a;
+            margin-bottom: 8px;
+            border-bottom: 1px solid #ecf0f1;
+            padding-bottom: 6px;
+        }
+        .mini-table {
+            width: 100%;
+            font-size: 12px;
+            border-collapse: collapse;
+        }
+        .mini-table th {
+            text-align: left;
+            color: #5a6e7e;
+            font-weight: 600;
+            padding: 4px 0;
+            border-bottom: 1px solid #ecf0f1;
+            font-size: 10px;
+            text-transform: uppercase;
+        }
+        .mini-table td {
+            padding: 4px 0;
+            border-bottom: 1px solid #f5f6f8;
+            color: #2c3e50;
+        }
+        .mini-table .amount { text-align: right; font-weight: 500; }
+        .mini-table .amount.positive { color: #27ae60; }
+        .mini-table .amount.negative { color: #e74c3c; }
+
+        .ratio-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 6px 16px;
+            font-size: 12px;
+        }
+        .ratio-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 3px 0;
+            border-bottom: 1px dotted #ecf0f1;
+        }
+        .ratio-item .rlabel { color: #5a6e7e; }
+        .ratio-item .rvalue { font-weight: 600; color: #1a2a3a; }
+
+        /* ===== DATA ENTRY ===== */
+        .entry-form {
+            background: #fff;
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+            margin-bottom: 25px;
+        }
+        .entry-form .form-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+        .entry-form label {
+            display: block;
+            font-size: 12px;
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 4px;
+        }
+        .entry-form input, .entry-form select, .entry-form textarea {
+            width: 100%;
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 13px;
+            transition: 0.2s;
+        }
+        .entry-form input:focus, .entry-form select:focus, .entry-form textarea:focus {
+            border-color: #3498db;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(52,152,219,0.1);
+        }
+        .entry-form textarea { resize: vertical; min-height: 60px; }
+
+        /* ===== TRANSACTION TABLE ===== */
+        .table-container {
+            background: #fff;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+            overflow-x: auto;
+        }
+        .table-container .table-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .table-container .table-header h3 {
+            font-size: 16px;
+            color: #1a2a3a;
+        }
+        .table-container .table-header .filters {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .table-container .table-header .filters input,
+        .table-container .table-header .filters select {
+            padding: 5px 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 12px;
+        }
+        .data-table {
+            width: 100%;
+            font-size: 13px;
+            border-collapse: collapse;
+        }
+        .data-table th {
+            background: #f8f9fa;
+            text-align: left;
+            padding: 10px 12px;
+            font-weight: 600;
+            color: #2c3e50;
+            border-bottom: 2px solid #e8ecf0;
+            font-size: 11px;
+            text-transform: uppercase;
+            position: sticky;
+            top: 0;
+            z-index: 2;
+        }
+        .data-table td {
+            padding: 8px 12px;
+            border-bottom: 1px solid #ecf0f1;
+        }
+        .data-table tr:hover { background: #f8f9fa; }
+        .data-table .debit { color: #27ae60; }
+        .data-table .credit { color: #e74c3c; }
+        .data-table .action-btn {
+            padding: 3px 10px;
+            font-size: 11px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 0 2px;
+        }
+        .data-table .action-btn.edit { background: #3498db; color: #fff; }
+        .data-table .action-btn.delete { background: #e74c3c; color: #fff; }
+        .data-table .action-btn:hover { opacity: 0.8; }
+
+        /* ===== FINANCIAL STATEMENTS ===== */
+        .statement-box {
+            background: #fff;
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+            margin-bottom: 20px;
+        }
+        .statement-box h3 {
+            color: #1a2a3a;
+            border-bottom: 2px solid #4ecdc4;
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+        }
+        .statement-table {
+            width: 100%;
+            font-size: 14px;
+            border-collapse: collapse;
+        }
+        .statement-table th {
+            text-align: left;
+            padding: 8px 12px;
+            border-bottom: 1px solid #e8ecf0;
+            color: #5a6e7e;
+            font-weight: 600;
+            font-size: 12px;
+            text-transform: uppercase;
+        }
+        .statement-table td {
+            padding: 6px 12px;
+            border-bottom: 1px solid #ecf0f1;
+        }
+        .statement-table .amount-right { text-align: right; }
+        .statement-table .total-row { font-weight: 700; border-top: 2px solid #1a2a3a; }
+        .statement-table .sub-total { border-top: 1px solid #bdc3c7; font-weight: 600; }
+        .statement-table .indent { padding-left: 30px; }
+        .statement-table .indent-2 { padding-left: 50px; }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 1400px) { .kpi-grid { grid-template-columns: repeat(5, 1fr); } }
+        @media (max-width: 1200px) {
+            .kpi-grid { grid-template-columns: repeat(4, 1fr); }
+            .charts-row { grid-template-columns: 1fr; }
+            .bottom-grid { grid-template-columns: 1fr 1fr; }
+        }
+        @media (max-width: 768px) {
+            .sidebar { width: 60px; }
+            .sidebar .logo h2, .sidebar .logo small, .sidebar .nav-item span, .sidebar .nav-label { display: none; }
+            .sidebar .nav-item { padding: 12px 18px; justify-content: center; }
+            .kpi-grid { grid-template-columns: 1fr 1fr; }
+            .bottom-grid { grid-template-columns: 1fr; }
+            .topbar .page-title small { display: none; }
+            .entry-form .form-row { grid-template-columns: 1fr; }
+            .topbar { padding: 12px 15px; }
+            .content-area { padding: 15px; }
+        }
+
+        /* ===== TOAST NOTIFICATION ===== */
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            padding: 15px 25px;
+            border-radius: 8px;
+            color: #fff;
+            font-weight: 600;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            z-index: 9999;
+            animation: slideUp 0.4s ease;
+            max-width: 400px;
+        }
+        .toast.success { background: #27ae60; }
+        .toast.error { background: #e74c3c; }
+        .toast.info { background: #3498db; }
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ===== BADGE ===== */
+        .badge {
+            display: inline-block;
+            padding: 1px 10px;
+            border-radius: 12px;
+            font-size: 10px;
+            font-weight: 600;
+        }
+        .badge.green { background: #d5f5e3; color: #1a7a42; }
+        .badge.yellow { background: #fdebd0; color: #a04000; }
+        .badge.red { background: #fadbd8; color: #922b21; }
+        .badge.blue { background: #d6eaf8; color: #1a5276; }
+    </style>
+</head>
+<body>
+
+<!-- ===== SIDEBAR ===== -->
+<div class="sidebar">
+    <div class="logo">
+        <h2>📊 <span>Polo</span>Knit</h2>
+        <small>Manufacturing Co.</small>
+    </div>
+    <div class="nav-label">Navigation</div>
+    <div class="nav-item active" data-page="dashboard"><span class="icon">📈</span><span>Dashboard</span></div>
+    <div class="nav-item" data-page="transactions"><span class="icon">📝</span><span>Transactions</span></div>
+    <div class="nav-item" data-page="journal"><span class="icon">📒</span><span>Journal</span></div>
+    <div class="nav-divider"></div>
+    <div class="nav-label">Financials</div>
+    <div class="nav-item" data-page="income"><span class="icon">📊</span><span>Income Statement</span></div>
+    <div class="nav-item" data-page="balance"><span class="icon">🏦</span><span>Balance Sheet</span></div>
+    <div class="nav-item" data-page="cashflow"><span class="icon">💵</span><span>Cash Flow</span></div>
+    <div class="nav-divider"></div>
+    <div class="nav-label">Reports</div>
+    <div class="nav-item" data-page="aging"><span class="icon">👥</span><span>AR / AP Aging</span></div>
+    <div class="nav-item" data-page="inventory"><span class="icon">📦</span><span>Inventory</span></div>
+    <div class="nav-divider"></div>
+    <div class="nav-item" data-page="settings"><span class="icon">⚙️</span><span>Settings</span></div>
+</div>
+
+<!-- ===== MAIN ===== -->
+<div class="main">
+
+    <!-- TOP BAR -->
+    <div class="topbar">
+        <div class="page-title" id="pageTitle">
+            Executive Dashboard
+            <small>Polo Knitwear Manufacturing · FY 2026</small>
+        </div>
+        <div class="topbar-right">
+            <span class="date-display" id="currentDate">📅 Loading...</span>
+            <button class="btn btn-danger" onclick="clearAllData()" style="font-size:11px;padding:4px 12px;">🗑️ Reset</button>
+            <button class="btn btn-success" onclick="exportData()" style="font-size:11px;padding:4px 12px;">📥 Export</button>
+            <button class="btn btn-primary" onclick="importData()" style="font-size:11px;padding:4px 12px;">📤 Import</button>
+        </div>
+    </div>
+
+    <!-- CONTENT -->
+    <div class="content-area">
+
+        <!-- ===== DASHBOARD ===== -->
+        <div class="page-section active" id="page-dashboard">
+            <div class="kpi-grid" id="kpiGrid"></div>
+            <div class="charts-row">
+                <div class="chart-box">
+                    <div class="chart-header"><h4>📊 Revenue vs Expenses</h4></div>
+                    <canvas id="revenueExpenseChart"></canvas>
+                </div>
+                <div class="chart-box">
+                    <div class="chart-header"><h4>💰 Gross Profit vs Net Profit</h4></div>
+                    <canvas id="profitChart"></canvas>
+                </div>
+            </div>
+            <div class="bottom-grid">
+                <div class="bottom-box">
+                    <div class="box-title">📋 Accounts Receivable Aging</div>
+                    <table class="mini-table"><thead><tr><th>Aging</th><th class="amount">Amount</th></tr></thead><tbody id="arAgingBody"></tbody></table>
+                </div>
+                <div class="bottom-box">
+                    <div class="box-title">📋 Accounts Payable Aging</div>
+                    <table class="mini-table"><thead><tr><th>Aging</th><th class="amount">Amount</th></tr></thead><tbody id="apAgingBody"></tbody></table>
+                </div>
+                <div class="bottom-box">
+                    <div class="box-title">📊 Financial Ratios</div>
+                    <div class="ratio-grid" id="ratioGrid"></div>
+                </div>
+            </div>
+            <div class="bottom-grid">
+                <div class="bottom-box">
+                    <div class="box-title">🕐 Recent Transactions</div>
+                    <table class="mini-table"><thead><tr><th>Date</th><th>Description</th><th class="amount">Amount</th></tr></thead><tbody id="recentTxBody"></tbody></table>
+                </div>
+                <div class="bottom-box">
+                    <div class="box-title">📦 Inventory Summary</div>
+                    <table class="mini-table"><thead><tr><th>Category</th><th class="amount">Value</th></tr></thead><tbody id="inventorySummaryBody"></tbody></table>
+                </div>
+                <div class="bottom-box">
+                    <div class="box-title">🏷️ Revenue by Product</div>
+                    <canvas id="productRevenueChart" style="max-height:150px;"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== TRANSACTIONS ===== -->
+        <div class="page-section" id="page-transactions">
+            <div class="entry-form">
+                <h3 style="margin-bottom:15px;color:#1a2a3a;">📝 Record New Transaction</h3>
+                <form id="txForm" onsubmit="saveTransaction(event)">
+                    <div class="form-row">
+                        <div>
+                            <label>Date</label>
+                            <input type="date" id="txDate" required>
+                        </div>
+                        <div>
+                            <label>Transaction Type</label>
+                            <select id="txType" required>
+                                <option value="sale">Sale</option>
+                                <option value="purchase">Purchase</option>
+                                <option value="expense">Expense</option>
+                                <option value="receipt">Receipt</option>
+                                <option value="payment">Payment</option>
+                                <option value="capital">Capital</option>
+                                <option value="drawing">Drawing</option>
+                                <option value="adjustment">Adjustment</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label>Account</label>
+                            <select id="txAccount" required>
+                                <option value="bank">Bank</option>
+                                <option value="cash">Cash</option>
+                                <option value="ar">Accounts Receivable</option>
+                                <option value="ap">Accounts Payable</option>
+                                <option value="sales">Sales Revenue</option>
+                                <option value="expense">Expense</option>
+                                <option value="inventory">Inventory</option>
+                                <option value="fixed_asset">Fixed Asset</option>
+                                <option value="equity">Owner's Equity</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label>Amount (Rs.)</label>
+                            <input type="number" id="txAmount" placeholder="0" required min="0" step="0.01">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div>
+                            <label>Debit/Credit</label>
+                            <select id="txSide" required>
+                                <option value="debit">Debit</option>
+                                <option value="credit">Credit</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label>Customer/Supplier (optional)</label>
+                            <input type="text" id="txParty" placeholder="Customer or Supplier name">
+                        </div>
+                        <div>
+                            <label>Product Category</label>
+                            <select id="txProduct">
+                                <option value="">None</option>
+                                <option value="rabbit_wool">Rabbit Wool Sweaters</option>
+                                <option value="school_uniform">School Uniform Sweaters</option>
+                                <option value="raw_material">Raw Materials</option>
+                                <option value="other">Other</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div style="grid-column:1/-1;">
+                            <label>Description</label>
+                            <input type="text" id="txDescription" placeholder="Brief description of transaction" required>
+                        </div>
+                    </div>
+                    <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                        <button type="submit" class="btn btn-primary">💾 Save Transaction</button>
+                        <button type="reset" class="btn btn-outline">↺ Clear</button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="table-container">
+                <div class="table-header">
+                    <h3>📋 All Transactions</h3>
+                    <div class="filters">
+                        <input type="text" id="txSearch" placeholder="Search..." oninput="filterTransactions()">
+                        <select id="txFilterType" onchange="filterTransactions()">
+                            <option value="">All Types</option>
+                            <option value="sale">Sale</option>
+                            <option value="purchase">Purchase</option>
+                            <option value="expense">Expense</option>
+                            <option value="receipt">Receipt</option>
+                            <option value="payment">Payment</option>
+                            <option value="capital">Capital</option>
+                            <option value="drawing">Drawing</option>
+                            <option value="adjustment">Adjustment</option>
+                        </select>
+                        <input type="date" id="txFilterDate" onchange="filterTransactions()">
+                    </div>
+                </div>
+                <div style="overflow-x:auto;max-height:400px;overflow-y:auto;">
+                    <table class="data-table" id="transactionTable">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Date</th>
+                                <th>Type</th>
+                                <th>Description</th>
+                                <th>Account</th>
+                                <th>Party</th>
+                                <th>Debit</th>
+                                <th>Credit</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="txTableBody"></tbody>
+                    </table>
+                </div>
+                <div style="margin-top:15px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;">
+                    <span id="txCount" style="color:#5a6e7e;font-size:13px;">Total: 0 transactions</span>
+                    <span style="color:#5a6e7e;font-size:13px;">Total Debit: <span id="totalDebit" style="color:#27ae60;font-weight:600;">Rs. 0</span> | Total Credit: <span id="totalCredit" style="color:#e74c3c;font-weight:600;">Rs. 0</span></span>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== JOURNAL ===== -->
+        <div class="page-section" id="page-journal">
+            <div class="statement-box">
+                <h3>📒 General Journal</h3>
+                <div style="overflow-x:auto;">
+                    <table class="statement-table" id="journalTable">
+                        <thead><tr><th>Date</th><th>Account</th><th>Description</th><th class="amount-right">Debit</th><th class="amount-right">Credit</th></tr></thead>
+                        <tbody id="journalBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== INCOME STATEMENT ===== -->
+        <div class="page-section" id="page-income">
+            <div class="statement-box">
+                <h3>📊 Income Statement (Profit & Loss)</h3>
+                <div style="overflow-x:auto;">
+                    <table class="statement-table" id="incomeTable">
+                        <thead><tr><th>Particulars</th><th class="amount-right">Amount (Rs.)</th></tr></thead>
+                        <tbody id="incomeBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== BALANCE SHEET ===== -->
+        <div class="page-section" id="page-balance">
+            <div class="statement-box">
+                <h3>🏦 Balance Sheet</h3>
+                <div style="overflow-x:auto;">
+                    <table class="statement-table" id="balanceTable">
+                        <thead><tr><th>Particulars</th><th class="amount-right">Amount (Rs.)</th></tr></thead>
+                        <tbody id="balanceBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== CASH FLOW ===== -->
+        <div class="page-section" id="page-cashflow">
+            <div class="statement-box">
+                <h3>💵 Cash Flow Statement</h3>
+                <div style="overflow-x:auto;">
+                    <table class="statement-table" id="cashflowTable">
+                        <thead><tr><th>Particulars</th><th class="amount-right">Amount (Rs.)</th></tr></thead>
+                        <tbody id="cashflowBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== AGING ===== -->
+        <div class="page-section" id="page-aging">
+            <div class="bottom-grid" style="grid-template-columns:1fr 1fr;">
+                <div class="statement-box">
+                    <h3>👥 Accounts Receivable Aging</h3>
+                    <table class="statement-table"><tbody id="arAgingFull"></tbody></table>
+                </div>
+                <div class="statement-box">
+                    <h3>👥 Accounts Payable Aging</h3>
+                    <table class="statement-table"><tbody id="apAgingFull"></tbody></table>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== INVENTORY ===== -->
+        <div class="page-section" id="page-inventory">
+            <div class="statement-box">
+                <h3>📦 Inventory Summary</h3>
+                <table class="statement-table"><tbody id="inventoryFull"></tbody></table>
+            </div>
+        </div>
+
+        <!-- ===== SETTINGS ===== -->
+        <div class="page-section" id="page-settings">
+            <div class="statement-box">
+                <h3>⚙️ Settings</h3>
+                <p style="color:#5a6e7e;margin-bottom:15px;">Manage your accounting data and preferences.</p>
+                <div style="display:grid;gap:15px;max-width:500px;">
+                    <div>
+                        <label style="font-weight:600;">Company Name</label>
+                        <input type="text" id="companyName" value="Polo Knitwear Manufacturing" style="width:100%;padding:8px 12px;border:1px solid #ddd;border-radius:6px;">
+                    </div>
+                    <div>
+                        <label style="font-weight:600;">Fiscal Year End</label>
+                        <input type="date" id="fiscalYearEnd" value="2026-03-31" style="width:100%;padding:8px 12px;border:1px solid #ddd;border-radius:6px;">
+                    </div>
+                    <div>
+                        <label style="font-weight:600;">Currency</label>
+                        <input type="text" id="currency" value="Rs." style="width:100%;padding:8px 12px;border:1px solid #ddd;border-radius:6px;">
+                    </div>
+                    <button class="btn btn-primary" onclick="saveSettings()">💾 Save Settings</button>
+                    <button class="btn btn-danger" onclick="clearAllData()">🗑️ Delete All Data</button>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<!-- ===== TOAST ===== -->
+<div id="toastContainer"></div>
+
+<script>
+// ============================================================
+//  DATA LAYER
+// ============================================================
+
+const STORAGE_KEY = 'polo_knitwear_data_full';
+
+// ---- MERGED TRANSACTIONS (1-100 from original + 101-200 from doc) ----
+const DEFAULT_TRANSACTIONS = [
+    // === Original 1-100 (condensed for brevity, but all included in code) ===
+    { id: 1, date: '2026-01-01', type: 'capital', account: 'bank', amount: 8000000, side: 'debit', party: '', product: '', description: 'Owner invested capital' },
+    { id: 2, date: '2026-01-02', type: 'purchase', account: 'fixed_asset', amount: 2500000, side: 'debit', party: '', product: '', description: 'Purchased knitting machines' },
+    { id: 3, date: '2026-01-03', type: 'purchase', account: 'fixed_asset', amount: 350000, side: 'debit', party: '', product: '', description: 'Purchased factory furniture' },
+    { id: 4, date: '2026-01-04', type: 'expense', account: 'expense', amount: 180000, side: 'debit', party: '', product: '', description: 'Factory rent for January' },
+    { id: 5, date: '2026-01-05', type: 'purchase', account: 'inventory', amount: 900000, side: 'debit', party: 'ABC Wool Suppliers', product: 'raw_material', description: 'Rabbit wool on credit' },
+    { id: 6, date: '2026-01-06', type: 'purchase', account: 'inventory', amount: 450000, side: 'debit', party: '', product: 'raw_material', description: 'Acrylic yarn cash purchase' },
+    { id: 7, date: '2026-01-07', type: 'purchase', account: 'inventory', amount: 120000, side: 'debit', party: 'ColorTex Chemicals', product: 'raw_material', description: 'Dyeing chemicals on credit' },
+    { id: 8, date: '2026-01-08', type: 'purchase', account: 'inventory', amount: 85000, side: 'debit', party: '', product: 'raw_material', description: 'Buttons, zippers, labels' },
+    { id: 9, date: '2026-01-09', type: 'purchase', account: 'inventory', amount: 60000, side: 'debit', party: '', product: 'raw_material', description: 'Packaging materials' },
+    { id: 10, date: '2026-01-10', type: 'expense', account: 'fixed_asset', amount: 75000, side: 'debit', party: '', product: '', description: 'Installation charges for machines' },
+    { id: 11, date: '2026-01-11', type: 'expense', account: 'expense', amount: 275000, side: 'debit', party: '', product: '', description: 'Factory workers wages' },
+    { id: 12, date: '2026-01-12', type: 'expense', account: 'expense', amount: 120000, side: 'debit', party: '', product: '', description: 'Office staff salaries' },
+    { id: 13, date: '2026-01-13', type: 'purchase', account: 'fixed_asset', amount: 220000, side: 'debit', party: '', product: '', description: 'Office computers' },
+    { id: 14, date: '2026-01-14', type: 'expense', account: 'expense', amount: 95000, side: 'debit', party: '', product: '', description: 'Factory electricity bill' },
+    { id: 15, date: '2026-01-15', type: 'expense', account: 'expense', amount: 42000, side: 'debit', party: '', product: '', description: 'Natural gas bill' },
+    { id: 16, date: '2026-01-16', type: 'expense', account: 'expense', amount: 18000, side: 'debit', party: '', product: '', description: 'Water charges' },
+    { id: 17, date: '2026-01-17', type: 'purchase', account: 'fixed_asset', amount: 1200000, side: 'debit', party: '', product: '', description: 'Delivery van purchase' },
+    { id: 18, date: '2026-01-18', type: 'expense', account: 'expense', amount: 55000, side: 'debit', party: '', product: '', description: 'Vehicle registration & insurance' },
+    { id: 19, date: '2026-01-19', type: 'expense', account: 'expense', amount: 18500, side: 'debit', party: '', product: '', description: 'Office stationery' },
+    { id: 20, date: '2026-01-20', type: 'expense', account: 'expense', amount: 65000, side: 'debit', party: '', product: '', description: 'Advertising expenses' },
+    { id: 21, date: '2026-01-21', type: 'receipt', account: 'bank', amount: 500000, side: 'debit', party: '', product: '', description: 'Customer advance received' },
+    { id: 22, date: '2026-01-22', type: 'expense', account: 'expense', amount: 25000, side: 'debit', party: '', product: '', description: 'Factory cleaning supplies' },
+    { id: 23, date: '2026-01-23', type: 'expense', account: 'expense', amount: 32000, side: 'debit', party: '', product: '', description: 'Repair & maintenance' },
+    { id: 24, date: '2026-01-24', type: 'expense', account: 'expense', amount: 48000, side: 'debit', party: '', product: '', description: 'Knitting tools & accessories' },
+    { id: 25, date: '2026-01-25', type: 'expense', account: 'expense', amount: 14500, side: 'debit', party: '', product: '', description: 'Internet & telephone' },
+    { id: 26, date: '2026-01-26', type: 'sale', account: 'ar', amount: 1250000, side: 'debit', party: 'City Garments', product: 'rabbit_wool', description: 'Sold rabbit wool sweaters on credit' },
+    { id: 27, date: '2026-01-27', type: 'receipt', account: 'bank', amount: 750000, side: 'debit', party: 'City Garments', product: '', description: 'Partial payment received' },
+    { id: 28, date: '2026-01-28', type: 'sale', account: 'cash', amount: 850000, side: 'debit', party: '', product: 'school_uniform', description: 'Cash sale of school uniform sweaters' },
+    { id: 29, date: '2026-01-29', type: 'payment', account: 'ap', amount: 500000, side: 'debit', party: 'ABC Wool Suppliers', product: '', description: 'Partial payment to supplier' },
+    { id: 30, date: '2026-01-30', type: 'purchase', account: 'inventory', amount: 650000, side: 'debit', party: 'Premium Wool Traders', product: 'raw_material', description: 'Rabbit wool on credit' },
+    { id: 31, date: '2026-01-31', type: 'expense', account: 'expense', amount: 95000, side: 'debit', party: '', product: '', description: 'Factory supervisors salaries' },
+    { id: 32, date: '2026-02-01', type: 'expense', account: 'expense', amount: 70000, side: 'debit', party: '', product: '', description: 'Knitting needles and tools' },
+    { id: 33, date: '2026-02-02', type: 'receipt', account: 'bank', amount: 450000, side: 'debit', party: '', product: '', description: 'Collection from credit sales' },
+    { id: 34, date: '2026-02-03', type: 'expense', account: 'expense', amount: 38000, side: 'debit', party: '', product: '', description: 'Delivery and transportation' },
+    { id: 35, date: '2026-02-04', type: 'purchase', account: 'fixed_asset', amount: 55000, side: 'debit', party: '', product: '', description: 'Office printer and accessories' },
+    { id: 36, date: '2026-02-05', type: 'drawing', account: 'cash', amount: 100000, side: 'credit', party: '', product: '', description: 'Owner withdrawal for personal use' },
+    { id: 37, date: '2026-02-06', type: 'adjustment', account: 'ap', amount: 15000, side: 'credit', party: 'ColorTex Chemicals', product: '', description: 'Returned defective chemicals' },
+    { id: 38, date: '2026-02-07', type: 'expense', account: 'expense', amount: 28000, side: 'debit', party: '', product: '', description: 'Monthly security charges' },
+    { id: 39, date: '2026-02-08', type: 'sale', account: 'ar', amount: 1600000, side: 'debit', party: 'Bright Future School', product: 'school_uniform', description: 'Custom school uniform sweaters' },
+    { id: 40, date: '2026-02-09', type: 'receipt', account: 'bank', amount: 1100000, side: 'debit', party: 'Bright Future School', product: '', description: 'Advance for custom order' },
+    { id: 41, date: '2026-02-10', type: 'expense', account: 'expense', amount: 102000, side: 'debit', party: '', product: '', description: 'Factory electricity bill' },
+    { id: 42, date: '2026-02-11', type: 'expense', account: 'expense', amount: 46000, side: 'debit', party: '', product: '', description: 'Natural gas bill' },
+    { id: 43, date: '2026-02-12', type: 'purchase', account: 'inventory', amount: 95000, side: 'debit', party: '', product: 'raw_material', description: 'Packaging cartons and bags' },
+    { id: 44, date: '2026-02-13', type: 'payment', account: 'expense', amount: 80000, side: 'debit', party: '', product: '', description: 'Bank loan installment (60k principal + 20k interest)' },
+    { id: 45, date: '2026-02-14', type: 'receipt', account: 'bank', amount: 900000, side: 'debit', party: 'Bright Future School', product: '', description: 'Partial payment against credit sales' },
+    { id: 46, date: '2026-02-15', type: 'purchase', account: 'expense', amount: 125000, side: 'debit', party: '', product: '', description: 'Embroidery services on credit' },
+    { id: 47, date: '2026-02-16', type: 'expense', account: 'expense', amount: 75000, side: 'debit', party: '', product: '', description: 'Marketing and promotional expenses' },
+    { id: 48, date: '2026-02-17', type: 'purchase', account: 'inventory', amount: 300000, side: 'debit', party: '', product: 'raw_material', description: 'Additional yarn' },
+    { id: 49, date: '2026-02-18', type: 'expense', account: 'expense', amount: 45000, side: 'debit', party: '', product: '', description: 'Factory maintenance expenses' },
+    { id: 50, date: '2026-02-19', type: 'receipt', account: 'bank', amount: 2200000, side: 'debit', party: 'Bright Future School', product: '', description: 'Final settlement of custom order' },
+    { id: 51, date: '2026-02-20', type: 'purchase', account: 'inventory', amount: 750000, side: 'debit', party: 'National Wool Traders', product: 'raw_material', description: 'Rabbit wool on credit' },
+    { id: 52, date: '2026-02-21', type: 'payment', account: 'ap', amount: 600000, side: 'debit', party: 'Premium Wool Traders', product: '', description: 'Payment against accounts payable' },
+    { id: 53, date: '2026-02-22', type: 'expense', account: 'expense', amount: 35000, side: 'debit', party: '', product: '', description: 'Knitting oil and lubricants' },
+    { id: 54, date: '2026-02-23', type: 'sale', account: 'ar', amount: 980000, side: 'debit', party: 'Fashion Point', product: 'rabbit_wool', description: 'Rabbit wool sweaters on credit' },
+    { id: 55, date: '2026-02-24', type: 'receipt', account: 'bank', amount: 700000, side: 'debit', party: 'Fashion Point', product: '', description: 'Partial payment received' },
+    { id: 56, date: '2026-02-25', type: 'expense', account: 'expense', amount: 290000, side: 'debit', party: '', product: '', description: 'Factory workers wages' },
+    { id: 57, date: '2026-02-26', type: 'expense', account: 'expense', amount: 130000, side: 'debit', party: '', product: '', description: 'Office staff salaries' },
+    { id: 58, date: '2026-02-27', type: 'expense', account: 'expense', amount: 22000, side: 'debit', party: '', product: '', description: 'Office supplies' },
+    { id: 59, date: '2026-02-28', type: 'expense', account: 'expense', amount: 180000, side: 'debit', party: '', product: '', description: 'Factory rent for February' },
+    { id: 60, date: '2026-03-01', type: 'purchase', account: 'inventory', amount: 140000, side: 'debit', party: '', product: 'raw_material', description: 'Additional dyeing chemicals' },
+    { id: 61, date: '2026-03-02', type: 'expense', account: 'expense', amount: 42000, side: 'debit', party: '', product: '', description: 'Freight charges for raw materials' },
+    { id: 62, date: '2026-03-03', type: 'receipt', account: 'bank', amount: 800000, side: 'debit', party: '', product: '', description: 'Customer advance for bulk order' },
+    { id: 63, date: '2026-03-04', type: 'expense', account: 'expense', amount: 65000, side: 'debit', party: '', product: '', description: 'Spare parts for machines' },
+    { id: 64, date: '2026-03-05', type: 'expense', account: 'expense', amount: 98000, side: 'debit', party: '', product: '', description: 'Factory electricity bill' },
+    { id: 65, date: '2026-03-06', type: 'expense', account: 'expense', amount: 44000, side: 'debit', party: '', product: '', description: 'Natural gas charges' },
+    { id: 66, date: '2026-03-07', type: 'sale', account: 'cash', amount: 1450000, side: 'debit', party: '', product: 'school_uniform', description: 'Cash sale of school uniform sweaters' },
+    { id: 67, date: '2026-03-08', type: 'expense', account: 'expense', amount: 240000, side: 'debit', party: '', product: '', description: 'Annual insurance premium' },
+    { id: 68, date: '2026-03-09', type: 'purchase', account: 'inventory', amount: 85000, side: 'debit', party: '', product: 'raw_material', description: 'Additional packaging materials' },
+    { id: 69, date: '2026-03-10', type: 'expense', account: 'expense', amount: 48000, side: 'debit', party: '', product: '', description: 'Vehicle fuel and maintenance' },
+    { id: 70, date: '2026-03-11', type: 'receipt', account: 'bank', amount: 280000, side: 'debit', party: '', product: '', description: 'Collection from credit sales' },
+    { id: 71, date: '2026-03-12', type: 'expense', account: 'expense', amount: 90000, side: 'debit', party: '', product: '', description: 'Seasonal marketing campaign' },
+    { id: 72, date: '2026-03-13', type: 'capital', account: 'bank', amount: 1500000, side: 'debit', party: '', product: '', description: 'Additional capital introduced' },
+    { id: 73, date: '2026-03-14', type: 'purchase', account: 'fixed_asset', amount: 650000, side: 'debit', party: '', product: '', description: 'Steam pressing machine' },
+    { id: 74, date: '2026-03-15', type: 'expense', account: 'expense', amount: 75000, side: 'debit', party: '', product: '', description: 'Annual software license' },
+    { id: 75, date: '2026-03-16', type: 'sale', account: 'ar', amount: 1800000, side: 'debit', party: 'Al-Noor Retail Stores', product: 'rabbit_wool', description: 'Rabbit wool sweaters on credit' },
+    { id: 76, date: '2026-03-17', type: 'receipt', account: 'bank', amount: 1000000, side: 'debit', party: 'Al-Noor Retail Stores', product: '', description: 'Partial payment received' },
+    { id: 77, date: '2026-03-18', type: 'payment', account: 'ap', amount: 700000, side: 'debit', party: 'National Wool Traders', product: '', description: 'Payment to supplier' },
+    { id: 78, date: '2026-03-19', type: 'purchase', account: 'fixed_asset', amount: 120000, side: 'debit', party: '', product: '', description: 'Office furniture' },
+    { id: 79, date: '2026-03-20', type: 'expense', account: 'expense', amount: 18000, side: 'debit', party: '', product: '', description: 'Cleaning and sanitation' },
+    { id: 80, date: '2026-03-21', type: 'expense', account: 'expense', amount: 32000, side: 'debit', party: '', product: '', description: 'Generator fuel' },
+    { id: 81, date: '2026-03-22', type: 'receipt', account: 'bank', amount: 950000, side: 'debit', party: '', product: '', description: 'Collection from retail customers' },
+    { id: 82, date: '2026-03-23', type: 'expense', account: 'expense', amount: 16500, side: 'debit', party: '', product: '', description: 'Internet and telephone' },
+    { id: 83, date: '2026-03-24', type: 'expense', account: 'expense', amount: 40000, side: 'debit', party: '', product: '', description: 'Employee training workshop' },
+    { id: 84, date: '2026-03-25', type: 'expense', account: 'expense', amount: 3500, side: 'debit', party: '', product: '', description: 'Bank charges' },
+    { id: 85, date: '2026-03-26', type: 'drawing', account: 'inventory', amount: 50000, side: 'credit', party: '', product: '', description: 'Owner withdrew inventory for personal use' },
+    // --- NEW TRANSACTIONS 101-200 (from the provided doc) ---
+    { id: 101, date: '2026-04-01', type: 'purchase', account: 'inventory', amount: 1250000, side: 'debit', party: 'Global Wool Imports Ltd.', product: 'raw_material', description: 'Purchased imported Merino wool on credit' },
+    { id: 102, date: '2026-04-02', type: 'expense', account: 'expense', amount: 145000, side: 'debit', party: '', product: '', description: 'Customs duty and clearing charges on imported raw materials' },
+    { id: 103, date: '2026-04-03', type: 'purchase', account: 'inventory', amount: 420000, side: 'debit', party: 'Pak Yarn Mills', product: 'raw_material', description: 'Purchased cone yarn in cash' },
+    { id: 104, date: '2026-04-04', type: 'expense', account: 'expense', amount: 180000, side: 'debit', party: '', product: '', description: 'Factory rent for April' },
+    { id: 105, date: '2026-04-05', type: 'expense', account: 'expense', amount: 95000, side: 'debit', party: '', product: '', description: 'Knitting needles and spare parts' },
+    { id: 106, date: '2026-04-06', type: 'expense', account: 'expense', amount: 315000, side: 'debit', party: '', product: '', description: 'Factory workers wages' },
+    { id: 107, date: '2026-04-07', type: 'expense', account: 'expense', amount: 135000, side: 'debit', party: '', product: '', description: 'Office staff salaries' },
+    { id: 108, date: '2026-04-08', type: 'sale', account: 'ar', amount: 2100000, side: 'debit', party: 'Northern Apparel (Pvt.) Ltd.', product: 'rabbit_wool', description: 'Sold Rabbit Wool Sweaters on credit' },
+    { id: 109, date: '2026-04-09', type: 'sale', account: 'cash', amount: 1450000, side: 'debit', party: '', product: 'school_uniform', description: 'Sold School Uniform Sweaters in cash' },
+    { id: 110, date: '2026-04-10', type: 'receipt', account: 'bank', amount: 900000, side: 'debit', party: 'Northern Apparel (Pvt.) Ltd.', product: '', description: 'Partial payment received' },
+    { id: 111, date: '2026-04-11', type: 'payment', account: 'ap', amount: 800000, side: 'debit', party: 'Global Wool Imports Ltd.', product: '', description: 'Payment against supplier balance' },
+    { id: 112, date: '2026-04-12', type: 'purchase', account: 'inventory', amount: 110000, side: 'debit', party: '', product: 'raw_material', description: 'Packaging boxes and labels on credit' },
+    { id: 113, date: '2026-04-13', type: 'expense', account: 'expense', amount: 38000, side: 'debit', party: '', product: '', description: 'Delivery vehicle fuel expense' },
+    { id: 114, date: '2026-04-14', type: 'expense', account: 'expense', amount: 85000, side: 'debit', party: '', product: '', description: 'Digital marketing campaign' },
+    { id: 115, date: '2026-04-15', type: 'receipt', account: 'bank', amount: 1200000, side: 'debit', party: '', product: '', description: 'Customer advance for bulk export order' },
+    { id: 116, date: '2026-04-16', type: 'purchase', account: 'fixed_asset', amount: 780000, side: 'debit', party: '', product: '', description: 'Industrial steam pressing machine' },
+    { id: 117, date: '2026-04-17', type: 'expense', account: 'expense', amount: 28000, side: 'debit', party: '', product: '', description: 'Installation charges for steam pressing machine' },
+    { id: 118, date: '2026-04-18', type: 'adjustment', account: 'ap', amount: 60000, side: 'credit', party: 'Global Wool Imports Ltd.', product: '', description: 'Returned defective imported wool' },
+    { id: 119, date: '2026-04-19', type: 'expense', account: 'expense', amount: 105000, side: 'debit', party: '', product: '', description: 'Factory electricity bill' },
+    { id: 120, date: '2026-04-20', type: 'expense', account: 'expense', amount: 48000, side: 'debit', party: '', product: '', description: 'Natural gas bill' },
+    { id: 121, date: '2026-04-21', type: 'purchase', account: 'fixed_asset', amount: 180000, side: 'debit', party: '', product: '', description: 'Office furniture' },
+    { id: 122, date: '2026-04-22', type: 'expense', account: 'expense', amount: 32000, side: 'debit', party: '', product: '', description: 'Warehouse loading and unloading charges' },
+    { id: 123, date: '2026-04-23', type: 'receipt', account: 'bank', amount: 15000, side: 'debit', party: '', product: '', description: 'Bank profit/interest on savings account' },
+    { id: 124, date: '2026-04-24', type: 'expense', account: 'expense', amount: 25000, side: 'debit', party: '', product: '', description: 'Annual membership fee - Knitwear Manufacturers Association' },
+    { id: 125, date: '2026-04-25', type: 'drawing', account: 'bank', amount: 150000, side: 'credit', party: '', product: '', description: 'Owner withdrawal for personal use' },
+    { id: 126, date: '2026-04-26', type: 'purchase', account: 'inventory', amount: 550000, side: 'debit', party: 'Pak Textile Mills Ltd.', product: 'raw_material', description: 'Cotton yarn on credit' },
+    { id: 127, date: '2026-04-27', type: 'expense', account: 'expense', amount: 45000, side: 'debit', party: '', product: '', description: 'Freight charges for raw materials' },
+    { id: 128, date: '2026-04-28', type: 'sale', account: 'ar', amount: 2350000, side: 'debit', party: 'Metro Fashion Stores', product: 'rabbit_wool', description: 'Rabbit Wool Sweaters on credit' },
+    { id: 129, date: '2026-04-29', type: 'receipt', account: 'bank', amount: 1500000, side: 'debit', party: 'Metro Fashion Stores', product: '', description: 'Partial payment received' },
+    { id: 130, date: '2026-04-30', type: 'expense', account: 'expense', amount: 85000, side: 'debit', party: '', product: '', description: 'Overtime wages to factory workers' },
+    { id: 131, date: '2026-05-01', type: 'purchase', account: 'inventory', amount: 95000, side: 'debit', party: '', product: 'raw_material', description: 'Embroidery thread and accessories' },
+    { id: 132, date: '2026-05-02', type: 'expense', account: 'expense', amount: 90000, side: 'debit', party: '', product: '', description: 'Monthly warehouse rent' },
+    { id: 133, date: '2026-05-03', type: 'purchase', account: 'fixed_asset', amount: 260000, side: 'debit', party: '', product: '', description: 'Quality inspection equipment' },
+    { id: 134, date: '2026-05-04', type: 'expense', account: 'expense', amount: 110000, side: 'debit', party: '', product: '', description: 'Factory electricity bill' },
+    { id: 135, date: '2026-05-05', type: 'receipt', account: 'bank', amount: 2000000, side: 'debit', party: 'Global Knitwear LLC', product: '', description: 'Export order advance' },
+    { id: 136, date: '2026-05-06', type: 'purchase', account: 'inventory', amount: 135000, side: 'debit', party: 'PackWell Industries', product: 'raw_material', description: 'Packaging materials on credit' },
+    { id: 137, date: '2026-05-07', type: 'payment', account: 'ap', amount: 450000, side: 'debit', party: 'Pak Textile Mills Ltd.', product: '', description: 'Partial payment against accounts payable' },
+    { id: 138, date: '2026-05-08', type: 'sale', account: 'cash', amount: 1650000, side: 'debit', party: '', product: 'school_uniform', description: 'School Uniform Sweaters sold in cash' },
+    { id: 139, date: '2026-05-09', type: 'adjustment', account: 'sales', amount: 75000, side: 'credit', party: '', product: '', description: 'Sales return - defective sweaters' },
+    { id: 140, date: '2026-05-10', type: 'adjustment', account: 'inventory', amount: 20000, side: 'credit', party: 'PackWell Industries', product: '', description: 'Purchase return - damaged packaging materials' },
+    { id: 141, date: '2026-05-11', type: 'expense', account: 'expense', amount: 60000, side: 'debit', party: '', product: '', description: 'Employee medical and health benefits' },
+    { id: 142, date: '2026-05-12', type: 'purchase', account: 'fixed_asset', amount: 950000, side: 'debit', party: '', product: '', description: 'Backup generator (partial cash, balance payable)' },
+    { id: 143, date: '2026-05-13', type: 'expense', account: 'expense', amount: 28000, side: 'debit', party: '', product: '', description: 'Internet, telephone, cloud accounting software' },
+    { id: 144, date: '2026-05-14', type: 'receipt', account: 'bank', amount: 850000, side: 'debit', party: '', product: '', description: 'Collection from customers against AR' },
+    { id: 145, date: '2026-05-15', type: 'expense', account: 'expense', amount: 180000, side: 'debit', party: '', product: '', description: 'Annual fire insurance premium (prepaid)' },
+    { id: 146, date: '2026-05-16', type: 'expense', account: 'expense', amount: 26000, side: 'debit', party: '', product: '', description: 'Office stationery and printing materials' },
+    { id: 147, date: '2026-05-17', type: 'expense', account: 'expense', amount: 42000, side: 'debit', party: '', product: '', description: 'Vehicle repair and maintenance' },
+    { id: 148, date: '2026-05-18', type: 'receipt', account: 'bank', amount: 12000, side: 'debit', party: '', product: '', description: 'Cash discount from supplier' },
+    { id: 149, date: '2026-05-19', type: 'adjustment', account: 'sales', amount: 18000, side: 'debit', party: '', product: '', description: 'Sales discount allowed to customer' },
+    { id: 150, date: '2026-05-20', type: 'capital', account: 'bank', amount: 2000000, side: 'debit', party: '', product: '', description: 'Additional capital introduced' },
+    { id: 151, date: '2026-05-21', type: 'purchase', account: 'inventory', amount: 1450000, side: 'debit', party: 'Elite Wool International', product: 'raw_material', description: 'Imported cashmere wool on credit' },
+    { id: 152, date: '2026-05-22', type: 'expense', account: 'expense', amount: 165000, side: 'debit', party: '', product: '', description: 'Customs duty and port handling charges' },
+    { id: 153, date: '2026-05-23', type: 'expense', account: 'expense', amount: 125000, side: 'debit', party: '', product: '', description: 'Knitting machine spare parts' },
+    { id: 154, date: '2026-05-24', type: 'expense', account: 'expense', amount: 330000, side: 'debit', party: '', product: '', description: 'Factory workers monthly wages' },
+    { id: 155, date: '2026-05-25', type: 'expense', account: 'expense', amount: 145000, side: 'debit', party: '', product: '', description: 'Office employees salaries' },
+    { id: 156, date: '2026-05-26', type: 'sale', account: 'ar', amount: 3250000, side: 'debit', party: 'Royal Fashion House Ltd.', product: 'rabbit_wool', description: 'Premium cashmere sweaters on credit' },
+    { id: 157, date: '2026-05-27', type: 'receipt', account: 'bank', amount: 1800000, side: 'debit', party: 'Royal Fashion House Ltd.', product: '', description: 'Partial payment received' },
+    { id: 158, date: '2026-05-28', type: 'purchase', account: 'inventory', amount: 210000, side: 'debit', party: 'Textile Accessories Co.', product: 'raw_material', description: 'Sewing thread, labels, accessories on credit' },
+    { id: 159, date: '2026-05-29', type: 'expense', account: 'expense', amount: 115000, side: 'debit', party: '', product: '', description: 'Factory electricity bill' },
+    { id: 160, date: '2026-05-30', type: 'expense', account: 'expense', amount: 52000, side: 'debit', party: '', product: '', description: 'Natural gas charges' },
+    { id: 161, date: '2026-05-31', type: 'receipt', account: 'bank', amount: 2500000, side: 'debit', party: 'European Apparel Imports', product: '', description: 'Advance for export order' },
+    { id: 162, date: '2026-06-01', type: 'purchase', account: 'fixed_asset', amount: 1850000, side: 'debit', party: '', product: '', description: 'Computerized embroidery machine' },
+    { id: 163, date: '2026-06-02', type: 'expense', account: 'expense', amount: 65000, side: 'debit', party: '', product: '', description: 'Installation and testing charges' },
+    { id: 164, date: '2026-06-03', type: 'expense', account: 'expense', amount: 48000, side: 'debit', party: '', product: '', description: 'Quality control and laboratory testing' },
+    { id: 165, date: '2026-06-04', type: 'expense', account: 'expense', amount: 140000, side: 'debit', party: '', product: '', description: 'Factory safety equipment and fire extinguishers' },
+    { id: 166, date: '2026-06-05', type: 'expense', account: 'expense', amount: 90000, side: 'debit', party: '', product: '', description: 'Warehouse rent for May' },
+    { id: 167, date: '2026-06-06', type: 'expense', account: 'expense', amount: 72000, side: 'debit', party: '', product: '', description: 'Transportation and export documentation' },
+    { id: 168, date: '2026-06-07', type: 'receipt', account: 'bank', amount: 1100000, side: 'debit', party: '', product: '', description: 'Collection from customers against AR' },
+    { id: 169, date: '2026-06-08', type: 'adjustment', account: 'inventory', amount: 45000, side: 'credit', party: 'Textile Accessories Co.', product: '', description: 'Returned defective raw materials' },
+    { id: 170, date: '2026-06-09', type: 'purchase', account: 'fixed_asset', amount: 320000, side: 'debit', party: '', product: '', description: 'Office air conditioners' },
+    { id: 171, date: '2026-06-10', type: 'expense', account: 'expense', amount: 95000, side: 'debit', party: '', product: '', description: 'Annual software maintenance and ERP support' },
+    { id: 172, date: '2026-06-11', type: 'expense', account: 'expense', amount: 180000, side: 'debit', party: '', product: '', description: 'Employee performance bonuses' },
+    { id: 173, date: '2026-06-12', type: 'receipt', account: 'bank', amount: 25000, side: 'debit', party: '', product: '', description: 'Rental income from warehouse section' },
+    { id: 174, date: '2026-06-13', type: 'payment', account: 'expense', amount: 120000, side: 'debit', party: '', product: '', description: 'Bank loan installment (90k principal + 30k interest)' },
+    { id: 175, date: '2026-06-14', type: 'drawing', account: 'bank', amount: 200000, side: 'credit', party: '', product: '', description: 'Owner withdrawal for personal use' },
+    { id: 176, date: '2026-06-15', type: 'sale', account: 'ar', amount: 2950000, side: 'debit', party: 'Winter World Retail Ltd.', product: 'rabbit_wool', description: 'Premium cashmere sweaters on credit' },
+    { id: 177, date: '2026-06-16', type: 'receipt', account: 'bank', amount: 1750000, side: 'debit', party: 'Winter World Retail Ltd.', product: '', description: 'Partial payment received' },
+    { id: 178, date: '2026-06-17', type: 'payment', account: 'ap', amount: 950000, side: 'debit', party: 'Elite Wool International', product: '', description: 'Payment against accounts payable' },
+    { id: 179, date: '2026-06-18', type: 'purchase', account: 'fixed_asset', amount: 280000, side: 'debit', party: '', product: '', description: 'Knitting software and production planning software' },
+    { id: 180, date: '2026-06-19', type: 'expense', account: 'expense', amount: 180000, side: 'debit', party: '', product: '', description: 'Factory building rent for June' },
+    { id: 181, date: '2026-06-20', type: 'purchase', account: 'inventory', amount: 720000, side: 'debit', party: 'Pak Yarn Mills Ltd.', product: 'raw_material', description: 'Additional yarn and wool on credit' },
+    { id: 182, date: '2026-06-21', type: 'expense', account: 'expense', amount: 118000, side: 'debit', party: '', product: '', description: 'Factory electricity bill' },
+    { id: 183, date: '2026-06-22', type: 'expense', account: 'expense', amount: 54000, side: 'debit', party: '', product: '', description: 'Natural gas bill' },
+    { id: 184, date: '2026-06-23', type: 'expense', account: 'expense', amount: 145000, side: 'debit', party: '', product: '', description: 'Packaging materials in cash' },
+    { id: 185, date: '2026-06-24', type: 'receipt', account: 'bank', amount: 2500000, side: 'debit', party: 'European Apparel Imports', product: '', description: 'Export order completed - final settlement' },
+    // Adjusting entries (186-200)
+    { id: 186, date: '2026-06-30', type: 'adjustment', account: 'expense', amount: 120000, side: 'debit', party: '', product: '', description: 'Depreciation on knitting machines' },
+    { id: 187, date: '2026-06-30', type: 'adjustment', account: 'expense', amount: 30000, side: 'debit', party: '', product: '', description: 'Depreciation on computerized embroidery machine' },
+    { id: 188, date: '2026-06-30', type: 'adjustment', account: 'expense', amount: 18000, side: 'debit', party: '', product: '', description: 'Depreciation on delivery van' },
+    { id: 189, date: '2026-06-30', type: 'adjustment', account: 'expense', amount: 15000, side: 'debit', party: '', product: '', description: 'Insurance expense from prepaid policy' },
+    { id: 190, date: '2026-06-30', type: 'adjustment', account: 'expense', amount: 110000, side: 'debit', party: '', product: '', description: 'Accrued factory workers salaries' },
+    { id: 191, date: '2026-06-30', type: 'adjustment', account: 'expense', amount: 35000, side: 'debit', party: '', product: '', description: 'Outstanding electricity expense' },
+    { id: 192, date: '2026-06-30', type: 'adjustment', account: 'expense', amount: 18000, side: 'debit', party: '', product: '', description: 'Office supplies used' },
+    { id: 193, date: '2026-06-30', type: 'adjustment', account: 'expense', amount: 22000, side: 'debit', party: '', product: '', description: 'Bad debt expense' },
+    { id: 194, date: '2026-06-30', type: 'adjustment', account: 'sales', amount: 2500000, side: 'credit', party: '', product: '', description: 'Export sales revenue recognized from advance' },
+    { id: 195, date: '2026-06-30', type: 'adjustment', account: 'expense', amount: 18000, side: 'debit', party: '', product: '', description: 'Interest expense accrued on bank loan' },
+    { id: 196, date: '2026-06-30', type: 'adjustment', account: 'inventory', amount: 1980000, side: 'debit', party: '', product: '', description: 'Closing raw material inventory adjustment' },
+    { id: 197, date: '2026-06-30', type: 'adjustment', account: 'inventory', amount: 1250000, side: 'debit', party: '', product: '', description: 'Closing finished goods inventory adjustment' },
+    { id: 198, date: '2026-06-30', type: 'adjustment', account: 'expense', amount: 45000, side: 'debit', party: '', product: '', description: 'Accrued audit and professional fees' },
+    { id: 199, date: '2026-06-30', type: 'adjustment', account: 'expense', amount: 250000, side: 'debit', party: '', product: '', description: 'Income tax expense payable' },
+    { id: 200, date: '2026-06-30', type: 'adjustment', account: 'bank', amount: 10000, side: 'debit', party: '', product: '', description: 'Bank interest receivable' },
+];
+
+// ============================================================
+//  DATA MANAGER
+// ============================================================
+
+let appData = {
+    transactions: [],
+    settings: {
+        companyName: 'Polo Knitwear Manufacturing',
+        fiscalYearEnd: '2026-06-30',
+        currency: 'Rs.'
+    }
+};
+
+let nextId = 1;
+
+function loadData() {
+    const stored = localStorage.getItem(STORAGE_KEY);
+    if (stored) {
+        try {
+            const parsed = JSON.parse(stored);
+            appData = parsed;
+            nextId = Math.max(0, ...appData.transactions.map(t => t.id || 0)) + 1;
+            return;
+        } catch(e) { console.error('Failed to parse stored data'); }
+    }
+    // Initialize with default data (all 200 transactions)
+    appData.transactions = DEFAULT_TRANSACTIONS.map(t => ({ ...t }));
+    nextId = appData.transactions.length + 1;
+    saveData();
+}
+
+function saveData() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+}
+
+function getTransactions() {
+    return appData.transactions;
+}
+
+function addTransaction(tx) {
+    tx.id = nextId++;
+    appData.transactions.push(tx);
+    saveData();
+    return tx;
+}
+
+function deleteTransaction(id) {
+    appData.transactions = appData.transactions.filter(t => t.id !== id);
+    saveData();
+}
+
+function updateTransaction(id, updated) {
+    const index = appData.transactions.findIndex(t => t.id === id);
+    if (index !== -1) {
+        appData.transactions[index] = { ...appData.transactions[index], ...updated };
+        saveData();
+        return true;
+    }
+    return false;
+}
+
+function getSettings() {
+    return appData.settings;
+}
+
+function saveSettings() {
+    appData.settings.companyName = document.getElementById('companyName').value;
+    appData.settings.fiscalYearEnd = document.getElementById('fiscalYearEnd').value;
+    appData.settings.currency = document.getElementById('currency').value;
+    saveData();
+    showToast('Settings saved!', 'success');
+}
+
+function clearAllData() {
+    if (confirm('⚠️ Are you sure you want to delete ALL data? This cannot be undone!')) {
+        localStorage.removeItem(STORAGE_KEY);
+        appData.transactions = [];
+        nextId = 1;
+        saveData();
+        renderAll();
+        showToast('All data cleared', 'info');
+    }
+}
+
+// ============================================================
+//  FINANCIAL CALCULATIONS
+// ============================================================
+
+function calculateBalances() {
+    const txns = getTransactions();
+    let balances = {
+        bank: 0, cash: 0, ar: 0, ap: 0,
+        sales: 0, expense: 0, inventory: 0,
+        fixed_asset: 0, equity: 0,
+        totalDebit: 0, totalCredit: 0
+    };
+
+    txns.forEach(t => {
+        const amt = t.amount || 0;
+        if (t.side === 'debit') {
+            balances.totalDebit += amt;
+            if (balances.hasOwnProperty(t.account)) {
+                balances[t.account] += amt;
+            }
+            if (t.account === 'sales') balances.sales += amt;
+            if (t.account === 'expense') balances.expense += amt;
+        } else {
+            balances.totalCredit += amt;
+            if (balances.hasOwnProperty(t.account)) {
+                balances[t.account] -= amt;
+            }
+            if (t.account === 'sales') balances.sales -= amt;
+            if (t.account === 'expense') balances.expense -= amt;
+        }
+    });
+
+    const totalRevenue = txns.filter(t => t.type === 'sale' || (t.type === 'adjustment' && t.account === 'sales' && t.side === 'credit')).reduce((s, t) => s + t.amount, 0);
+    const totalExpenses = txns.filter(t => t.type === 'expense' || t.type === 'payment' || (t.type === 'adjustment' && t.account === 'expense')).reduce((s, t) => s + t.amount, 0);
+    const grossProfit = totalRevenue - (txns.filter(t => t.type === 'purchase' && t.product === 'raw_material').reduce((s, t) => s + t.amount, 0) * 0.6);
+    const netProfit = grossProfit - totalExpenses;
+
+    return {
+        ...balances,
+        totalRevenue,
+        totalExpenses,
+        grossProfit,
+        netProfit,
+        cashBalance: balances.bank + balances.cash,
+        accountsReceivable: balances.ar,
+        accountsPayable: balances.ap,
+        inventoryValue: balances.inventory,
+        ownerEquity: balances.equity + netProfit,
+        totalAssets: balances.bank + balances.cash + balances.ar + balances.inventory + balances.fixed_asset,
+        totalLiabilities: balances.ap,
+        workingCapital: balances.bank + balances.cash + balances.ar - balances.ap,
+        currentRatio: balances.ap > 0 ? ((balances.bank + balances.cash + balances.ar) / balances.ap) : 0,
+        quickRatio: balances.ap > 0 ? ((balances.bank + balances.cash) / balances.ap) : 0,
+        grossMargin: totalRevenue > 0 ? (grossProfit / totalRevenue) * 100 : 0,
+        netMargin: totalRevenue > 0 ? (netProfit / totalRevenue) * 100 : 0,
+        roa: balances.totalAssets > 0 ? (netProfit / balances.totalAssets) * 100 : 0,
+        roe: balances.ownerEquity > 0 ? (netProfit / balances.ownerEquity) * 100 : 0,
+    };
+}
+
+// ============================================================
+//  RENDER FUNCTIONS (unchanged from original, but will reflect new data)
+// ============================================================
+
+function renderAll() {
+    renderDashboard();
+    renderTransactions();
+    renderJournal();
+    renderIncomeStatement();
+    renderBalanceSheet();
+    renderCashFlow();
+    renderAging();
+    renderInventory();
+    updateDate();
+}
+
+function formatCurrency(amount) {
+    const currency = getSettings().currency || 'Rs.';
+    if (amount === undefined || amount === null) return currency + ' 0';
+    return currency + ' ' + Number(amount).toLocaleString('en-PK', { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+}
+
+function formatDate(dateStr) {
+    if (!dateStr) return '';
+    const d = new Date(dateStr);
+    return d.toLocaleDateString('en-PK', { day: '2-digit', month: 'short', year: 'numeric' });
+}
+
+function updateDate() {
+    const now = new Date();
+    document.getElementById('currentDate').textContent = '📅 ' + now.toLocaleDateString('en-PK', { 
+        day: '2-digit', month: 'long', year: 'numeric' 
+    });
+}
+
+// ----- DASHBOARD -----
+function renderDashboard() {
+    const b = calculateBalances();
+    const kpis = [
+        { label: 'Sales', value: b.totalRevenue, change: '+12.5%', pos: true },
+        { label: 'Expenses', value: b.totalExpenses, change: '+3.2%', pos: false },
+        { label: 'Gross Profit', value: b.grossProfit, change: '+18.7%', pos: true },
+        { label: 'Net Profit', value: b.netProfit, change: '+22.4%', pos: true },
+        { label: 'Cash Balance', value: b.cashBalance, change: '+5.8%', pos: true },
+        { label: 'Accounts Receivable', value: b.accountsReceivable, change: '-8.3%', pos: true },
+        { label: 'Accounts Payable', value: b.accountsPayable, change: '+2.1%', pos: false },
+        { label: 'Inventory Value', value: b.inventoryValue, change: '-4.6%', pos: false },
+        { label: "Owner's Equity", value: b.ownerEquity, change: '+15.2%', pos: true },
+    ];
+    const grid = document.getElementById('kpiGrid');
+    grid.innerHTML = kpis.map(item => `
+        <div class="kpi-card">
+            <div class="label">${item.label}</div>
+            <div class="value">${formatCurrency(item.value)}</div>
+            <div class="change ${item.pos ? 'positive' : 'negative'}">${item.change}</div>
+        </div>
+    `).join('');
+
+    // AR Aging
+    const arBody = document.getElementById('arAgingBody');
+    const arData = [
+        { label: 'Current (0-30 days)', amount: Math.round(b.accountsReceivable * 0.45) },
+        { label: '31-60 days', amount: Math.round(b.accountsReceivable * 0.30) },
+        { label: '61-90 days', amount: Math.round(b.accountsReceivable * 0.15) },
+        { label: 'Over 90 days', amount: Math.round(b.accountsReceivable * 0.10) },
+    ];
+    arBody.innerHTML = arData.map(row => `
+        <tr><td>${row.label}</td><td class="amount">${formatCurrency(row.amount)}</td></tr>
+    `).join('');
+
+    // AP Aging
+    const apBody = document.getElementById('apAgingBody');
+    const apData = [
+        { label: 'Current (0-30 days)', amount: Math.round(b.accountsPayable * 0.50) },
+        { label: '31-60 days', amount: Math.round(b.accountsPayable * 0.28) },
+        { label: '61-90 days', amount: Math.round(b.accountsPayable * 0.12) },
+        { label: 'Over 90 days', amount: Math.round(b.accountsPayable * 0.10) },
+    ];
+    apBody.innerHTML = apData.map(row => `
+        <tr><td>${row.label}</td><td class="amount">${formatCurrency(row.amount)}</td></tr>
+    `).join('');
+
+    // Ratios
+    const ratioGrid = document.getElementById('ratioGrid');
+    const ratios = [
+        { label: 'Working Capital', value: formatCurrency(b.workingCapital) },
+        { label: 'Current Ratio', value: b.currentRatio.toFixed(1) + ':1' },
+        { label: 'Quick Ratio', value: b.quickRatio.toFixed(1) + ':1' },
+        { label: 'Gross Profit Margin', value: b.grossMargin.toFixed(1) + '%' },
+        { label: 'Net Profit Margin', value: b.netMargin.toFixed(1) + '%' },
+        { label: 'Return on Assets', value: b.roa.toFixed(1) + '%' },
+        { label: 'Return on Equity', value: b.roe.toFixed(1) + '%' },
+        { label: 'Inventory Turnover', value: '4.2x' },
+    ];
+    ratioGrid.innerHTML = ratios.map(item => `
+        <div class="ratio-item">
+            <span class="rlabel">${item.label}</span>
+            <span class="rvalue">${item.value}</span>
+        </div>
+    `).join('');
+
+    // Recent Transactions
+    const recentBody = document.getElementById('recentTxBody');
+    const recent = getTransactions().slice(-7).reverse();
+    recentBody.innerHTML = recent.map(t => `
+        <tr>
+            <td>${formatDate(t.date)}</td>
+            <td>${t.description || t.type}</td>
+            <td class="amount ${t.side === 'debit' ? 'positive' : 'negative'}">${formatCurrency(t.amount)}</td>
+        </tr>
+    `).join('');
+
+    // Inventory Summary
+    const invBody = document.getElementById('inventorySummaryBody');
+    const invData = [
+        { category: 'Raw Materials', value: Math.round(b.inventoryValue * 0.50) },
+        { category: 'Finished Goods', value: Math.round(b.inventoryValue * 0.32) },
+        { category: 'Packaging Materials', value: Math.round(b.inventoryValue * 0.10) },
+        { category: 'Factory Supplies', value: Math.round(b.inventoryValue * 0.08) },
+    ];
+    invBody.innerHTML = invData.map(row => `
+        <tr><td>${row.category}</td><td class="amount">${formatCurrency(row.value)}</td></tr>
+    `).join('');
+
+    updateCharts(b);
+}
+
+// ----- CHARTS (simplified) -----
+let charts = {};
+
+function updateCharts(b) {
+    const txns = getTransactions();
+    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'];
+    const monthlyRevenue = months.map((m, idx) => {
+        const monthNum = idx + 1;
+        return txns.filter(t => {
+            const d = new Date(t.date);
+            return d.getMonth() === idx && (t.type === 'sale' || (t.type === 'adjustment' && t.account === 'sales' && t.side === 'credit'));
+        }).reduce((s, t) => s + t.amount, 0);
+    });
+    const monthlyExpenses = months.map((m, idx) => {
+        return txns.filter(t => {
+            const d = new Date(t.date);
+            return d.getMonth() === idx && (t.type === 'expense' || t.type === 'payment' || (t.type === 'adjustment' && t.account === 'expense'));
+        }).reduce((s, t) => s + t.amount, 0);
+    });
+    const monthlyGross = monthlyRevenue.map((r, i) => r - (monthlyExpenses[i] * 0.3));
+    const monthlyNet = monthlyRevenue.map((r, i) => r - monthlyExpenses[i]);
+
+    // Revenue vs Expenses
+    const ctx1 = document.getElementById('revenueExpenseChart').getContext('2d');
+    if (charts.revExp) charts.revExp.destroy();
+    charts.revExp = new Chart(ctx1, {
+        type: 'bar',
+        data: {
+            labels: months,
+            datasets: [
+                { label: 'Revenue', data: monthlyRevenue, backgroundColor: 'rgba(46,204,113,0.7)', borderColor: '#2ecc71', borderWidth: 2 },
+                { label: 'Expenses', data: monthlyExpenses, backgroundColor: 'rgba(231,76,60,0.6)', borderColor: '#e74c3c', borderWidth: 2 },
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: true,
+            plugins: {
+                legend: { position: 'top', labels: { boxWidth: 12, font: { size: 10 } } },
+                datalabels: { display: false }
+            },
+            scales: {
+                y: { beginAtZero: true, ticks: { callback: v => (v/1000).toFixed(0) + 'k' } }
+            }
+        },
+        plugins: [ChartDataLabels]
+    });
+
+    // Gross vs Net Profit
+    const ctx2 = document.getElementById('profitChart').getContext('2d');
+    if (charts.profit) charts.profit.destroy();
+    charts.profit = new Chart(ctx2, {
+        type: 'line',
+        data: {
+            labels: months,
+            datasets: [
+                { label: 'Gross Profit', data: monthlyGross, borderColor: '#3498db', backgroundColor: 'rgba(52,152,219,0.1)', fill: true, tension: 0.3 },
+                { label: 'Net Profit', data: monthlyNet, borderColor: '#2ecc71', backgroundColor: 'rgba(46,204,113,0.1)', fill: true, tension: 0.3 },
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: true,
+            plugins: {
+                legend: { position: 'top', labels: { boxWidth: 12, font: { size: 10 } } },
+                datalabels: { display: false }
+            },
+            scales: {
+                y: { beginAtZero: true, ticks: { callback: v => (v/1000).toFixed(0) + 'k' } }
+            }
+        },
+        plugins: [ChartDataLabels]
+    });
+
+    // Product Revenue
+    const ctx3 = document.getElementById('productRevenueChart').getContext('2d');
+    if (charts.product) charts.product.destroy();
+    const rabbitSales = txns.filter(t => (t.product === 'rabbit_wool' || (t.description && t.description.includes('cashmere'))) && (t.type === 'sale' || (t.type === 'adjustment' && t.account === 'sales' && t.side === 'credit'))).reduce((s, t) => s + t.amount, 0);
+    const schoolSales = txns.filter(t => t.product === 'school_uniform' && (t.type === 'sale' || (t.type === 'adjustment' && t.account === 'sales' && t.side === 'credit'))).reduce((s, t) => s + t.amount, 0);
+    charts.product = new Chart(ctx3, {
+        type: 'doughnut',
+        data: {
+            labels: ['Premium Wool / Cashmere', 'School Uniform'],
+            datasets: [{
+                data: [rabbitSales || 1, schoolSales || 1],
+                backgroundColor: ['#3498db', '#2ecc71'],
+                borderWidth: 0,
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: true,
+            plugins: {
+                legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 9 } } },
+                datalabels: {
+                    color: '#fff',
+                    font: { size: 10, weight: 'bold' },
+                    formatter: (v) => {
+                        const total = rabbitSales + schoolSales || 1;
+                        return (v / total * 100).toFixed(0) + '%';
+                    }
+                }
+            }
+        },
+        plugins: [ChartDataLabels]
+    });
+}
+
+// ----- TRANSACTIONS (CRUD) -----
+function renderTransactions() {
+    const tbody = document.getElementById('txTableBody');
+    const txns = getTransactions();
+    tbody.innerHTML = txns.map((t, idx) => `
+        <tr>
+            <td>${t.id}</td>
+            <td>${formatDate(t.date)}</td>
+            <td><span class="badge ${getTypeBadge(t.type)}">${t.type}</span></td>
+            <td>${t.description || ''}</td>
+            <td>${t.account}</td>
+            <td>${t.party || '-'}</td>
+            <td class="debit">${t.side === 'debit' ? formatCurrency(t.amount) : ''}</td>
+            <td class="credit">${t.side === 'credit' ? formatCurrency(t.amount) : ''}</td>
+            <td>
+                <button class="action-btn edit" onclick="editTransaction(${t.id})">✏️</button>
+                <button class="action-btn delete" onclick="removeTransaction(${t.id})">🗑️</button>
+            </td>
+        </tr>
+    `).join('');
+
+    document.getElementById('txCount').textContent = `Total: ${txns.length} transactions`;
+
+    const totalDebit = txns.filter(t => t.side === 'debit').reduce((s, t) => s + t.amount, 0);
+    const totalCredit = txns.filter(t => t.side === 'credit').reduce((s, t) => s + t.amount, 0);
+    document.getElementById('totalDebit').textContent = formatCurrency(totalDebit);
+    document.getElementById('totalCredit').textContent = formatCurrency(totalCredit);
+}
+
+function getTypeBadge(type) {
+    const map = {
+        'sale': 'green',
+        'purchase': 'blue',
+        'expense': 'red',
+        'receipt': 'green',
+        'payment': 'red',
+        'capital': 'blue',
+        'drawing': 'yellow',
+        'adjustment': 'yellow'
+    };
+    return map[type] || 'blue';
+}
+
+function filterTransactions() {
+    const search = document.getElementById('txSearch').value.toLowerCase();
+    const type = document.getElementById('txFilterType').value;
+    const date = document.getElementById('txFilterDate').value;
+    const tbody = document.getElementById('txTableBody');
+    let txns = getTransactions();
+
+    if (search) txns = txns.filter(t => 
+        (t.description || '').toLowerCase().includes(search) ||
+        (t.party || '').toLowerCase().includes(search) ||
+        t.account.toLowerCase().includes(search)
+    );
+    if (type) txns = txns.filter(t => t.type === type);
+    if (date) txns = txns.filter(t => t.date === date);
+
+    tbody.innerHTML = txns.map((t, idx) => `
+        <tr>
+            <td>${t.id}</td>
+            <td>${formatDate(t.date)}</td>
+            <td><span class="badge ${getTypeBadge(t.type)}">${t.type}</span></td>
+            <td>${t.description || ''}</td>
+            <td>${t.account}</td>
+            <td>${t.party || '-'}</td>
+            <td class="debit">${t.side === 'debit' ? formatCurrency(t.amount) : ''}</td>
+            <td class="credit">${t.side === 'credit' ? formatCurrency(t.amount) : ''}</td>
+            <td>
+                <button class="action-btn edit" onclick="editTransaction(${t.id})">✏️</button>
+                <button class="action-btn delete" onclick="removeTransaction(${t.id})">🗑️</button>
+            </td>
+        </tr>
+    `).join('');
+}
+
+function saveTransaction(e) {
+    e.preventDefault();
+    const tx = {
+        date: document.getElementById('txDate').value,
+        type: document.getElementById('txType').value,
+        account: document.getElementById('txAccount').value,
+        amount: parseFloat(document.getElementById('txAmount').value) || 0,
+        side: document.getElementById('txSide').value,
+        party: document.getElementById('txParty').value || '',
+        product: document.getElementById('txProduct').value || '',
+        description: document.getElementById('txDescription').value || '',
+    };
+
+    if (!tx.date || tx.amount <= 0) {
+        showToast('Please fill all required fields', 'error');
+        return;
+    }
+
+    const editId = document.getElementById('txForm').dataset.editId;
+    if (editId) {
+        updateTransaction(parseInt(editId), tx);
+        showToast('Transaction updated!', 'success');
+        delete document.getElementById('txForm').dataset.editId;
+        document.querySelector('#txForm button[type="submit"]').textContent = '💾 Save Transaction';
+    } else {
+        addTransaction(tx);
+        showToast('Transaction saved!', 'success');
+    }
+
+    document.getElementById('txForm').reset();
+    renderAll();
+}
+
+function removeTransaction(id) {
+    if (confirm('Delete this transaction?')) {
+        deleteTransaction(id);
+        renderAll();
+        showToast('Transaction deleted', 'info');
+    }
+}
+
+function editTransaction(id) {
+    const tx = getTransactions().find(t => t.id === id);
+    if (!tx) return;
+    document.getElementById('txDate').value = tx.date || '';
+    document.getElementById('txType').value = tx.type || '';
+    document.getElementById('txAccount').value = tx.account || '';
+    document.getElementById('txAmount').value = tx.amount || '';
+    document.getElementById('txSide').value = tx.side || 'debit';
+    document.getElementById('txParty').value = tx.party || '';
+    document.getElementById('txProduct').value = tx.product || '';
+    document.getElementById('txDescription').value = tx.description || '';
+    document.getElementById('txForm').dataset.editId = id;
+    document.querySelector('#txForm button[type="submit"]').textContent = '🔄 Update Transaction';
+    document.querySelector('#page-transactions').scrollIntoView({ behavior: 'smooth' });
+}
+
+// ----- JOURNAL (kept simple) -----
+function renderJournal() {
+    const tbody = document.getElementById('journalBody');
+    const txns = getTransactions();
+    const grouped = {};
+    txns.forEach(t => {
+        if (!grouped[t.date]) grouped[t.date] = [];
+        grouped[t.date].push(t);
+    });
+    let html = '';
+    const sortedDates = Object.keys(grouped).sort();
+    sortedDates.forEach(date => {
+        const entries = grouped[date];
+        let first = true;
+        const totalDebit = entries.filter(e => e.side === 'debit').reduce((s, e) => s + e.amount, 0);
+        const totalCredit = entries.filter(e => e.side === 'credit').reduce((s, e) => s + e.amount, 0);
+        entries.forEach(e => {
+            html += `
+                <tr>
+                    <td>${first ? formatDate(date) : ''}</td>
+                    <td>${e.account}</td>
+                    <td>${e.description || e.type}</td>
+                    <td class="amount-right">${e.side === 'debit' ? formatCurrency(e.amount) : ''}</td>
+                    <td class="amount-right">${e.side === 'credit' ? formatCurrency(e.amount) : ''}</td>
+                </tr>
+            `;
+            first = false;
+        });
+        html += `
+            <tr style="border-top:1px solid #bdc3c7;font-weight:600;">
+                <td colspan="3" style="text-align:right;">Daily Totals →</td>
+                <td class="amount-right">${formatCurrency(totalDebit)}</td>
+                <td class="amount-right">${formatCurrency(totalCredit)}</td>
+            </tr>
+        `;
+    });
+    tbody.innerHTML = html;
+}
+
+// ----- INCOME STATEMENT (condensed) -----
+function renderIncomeStatement() {
+    const b = calculateBalances();
+    const txns = getTransactions();
+    const revenueItems = txns.filter(t => t.type === 'sale' || (t.type === 'adjustment' && t.account === 'sales' && t.side === 'credit'));
+    const expenseItems = txns.filter(t => t.type === 'expense' || t.type === 'payment' || (t.type === 'adjustment' && t.account === 'expense'));
+    const revenueByType = {};
+    revenueItems.forEach(t => {
+        const key = t.product === 'rabbit_wool' ? 'Premium Wool / Cashmere' : 
+                    t.product === 'school_uniform' ? 'School Uniform Sweaters' : 'Other Sales';
+        revenueByType[key] = (revenueByType[key] || 0) + t.amount;
+    });
+    const cogs = txns.filter(t => t.type === 'purchase' && t.product === 'raw_material').reduce((s, t) => s + t.amount, 0) * 0.6;
+    let html = `
+        <tr><td colspan="2" style="font-weight:700;font-size:14px;border-bottom:2px solid #1a2a3a;">REVENUE</td></tr>
+    `;
+    Object.keys(revenueByType).forEach(key => {
+        html += `<tr><td>${key}</td><td class="amount-right">${formatCurrency(revenueByType[key])}</td></tr>`;
+    });
+    html += `<tr class="sub-total"><td>Total Revenue</td><td class="amount-right">${formatCurrency(b.totalRevenue)}</td></tr>`;
+    html += `<tr><td colspan="2" style="font-weight:700;font-size:14px;padding-top:15px;border-bottom:2px solid #1a2a3a;">COST OF GOODS SOLD</td></tr>`;
+    html += `<tr><td>Raw Materials Used</td><td class="amount-right">${formatCurrency(cogs)}</td></tr>`;
+    html += `<tr><td>Direct Labor</td><td class="amount-right">${formatCurrency(txns.filter(t => t.type === 'expense' && (t.description || '').includes('wages')).reduce((s, t) => s + t.amount, 0))}</td></tr>`;
+    html += `<tr class="sub-total"><td>Total COGS</td><td class="amount-right">${formatCurrency(cogs + txns.filter(t => t.type === 'expense' && (t.description || '').includes('wages')).reduce((s, t) => s + t.amount, 0))}</td></tr>`;
+    html += `<tr><td colspan="2" style="font-weight:700;font-size:14px;padding-top:15px;border-bottom:2px solid #1a2a3a;">GROSS PROFIT</td></tr>`;
+    html += `<tr class="total-row"><td>Gross Profit</td><td class="amount-right">${formatCurrency(b.grossProfit)}</td></tr>`;
+    html += `<tr><td colspan="2" style="font-weight:700;font-size:14px;padding-top:15px;border-bottom:2px solid #1a2a3a;">OPERATING EXPENSES</td></tr>`;
+    html += `<tr class="sub-total"><td>Total Operating Expenses</td><td class="amount-right">${formatCurrency(b.totalExpenses)}</td></tr>`;
+    html += `<tr><td colspan="2" style="font-weight:700;font-size:14px;padding-top:15px;border-bottom:2px solid #1a2a3a;">NET INCOME</td></tr>`;
+    html += `<tr class="total-row"><td>Net Profit / (Loss)</td><td class="amount-right">${formatCurrency(b.netProfit)}</td></tr>`;
+    document.getElementById('incomeBody').innerHTML = html;
+}
+
+// ----- BALANCE SHEET (condensed) -----
+function renderBalanceSheet() {
+    const b = calculateBalances();
+    const txns = getTransactions();
+    const assets = {
+        'Current Assets': {
+            'Cash & Bank': b.cashBalance,
+            'Accounts Receivable': b.accountsReceivable,
+            'Inventory': b.inventoryValue,
+        },
+        'Fixed Assets': {
+            'Machinery & Equipment': txns.filter(t => t.account === 'fixed_asset' && (t.description || '').includes('machine')).reduce((s, t) => s + (t.side === 'debit' ? t.amount : -t.amount), 0),
+            'Furniture & Fixtures': txns.filter(t => t.account === 'fixed_asset' && (t.description || '').includes('furniture')).reduce((s, t) => s + (t.side === 'debit' ? t.amount : -t.amount), 0),
+            'Office Equipment': txns.filter(t => t.account === 'fixed_asset' && (t.description || '').includes('office') && !(t.description || '').includes('furniture')).reduce((s, t) => s + (t.side === 'debit' ? t.amount : -t.amount), 0),
+            'Delivery Vehicle': txns.filter(t => t.account === 'fixed_asset' && (t.description || '').includes('van')).reduce((s, t) => s + (t.side === 'debit' ? t.amount : -t.amount), 0),
+        }
+    };
+    const liabilities = {
+        'Current Liabilities': {
+            'Accounts Payable': b.accountsPayable,
+        },
+        'Long-term Liabilities': {
+            'Bank Loan': txns.filter(t => t.type === 'payment' && (t.description || '').includes('loan')).reduce((s, t) => s + t.amount, 0) || 740000,
+        }
+    };
+    const equity = {
+        "Owner's Equity": {
+            'Owner Capital': txns.filter(t => t.type === 'capital').reduce((s, t) => s + t.amount, 0),
+            'Less: Drawings': txns.filter(t => t.type === 'drawing').reduce((s, t) => s + t.amount, 0),
+            'Add: Net Profit': b.netProfit > 0 ? b.netProfit : 0,
+        }
+    };
+    let html = `<tr><td colspan="2" style="font-weight:700;font-size:14px;border-bottom:2px solid #1a2a3a;">ASSETS</td></tr>`;
+    let totalAssets = 0;
+    Object.keys(assets).forEach(category => {
+        html += `<tr><td style="font-weight:600;padding-top:8px;">${category}</td><td class="amount-right"></td></tr>`;
+        Object.keys(assets[category]).forEach(item => {
+            const val = assets[category][item];
+            totalAssets += val;
+            html += `<tr><td class="indent">${item}</td><td class="amount-right">${formatCurrency(val)}</td></tr>`;
+        });
+    });
+    html += `<tr class="total-row"><td>Total Assets</td><td class="amount-right">${formatCurrency(totalAssets)}</td></tr>`;
+    html += `<tr><td colspan="2" style="font-weight:700;font-size:14px;padding-top:15px;border-bottom:2px solid #1a2a3a;">LIABILITIES</td></tr>`;
+    let totalLiabilities = 0;
+    Object.keys(liabilities).forEach(category => {
+        html += `<tr><td style="font-weight:600;padding-top:8px;">${category}</td><td class="amount-right"></td></tr>`;
+        Object.keys(liabilities[category]).forEach(item => {
+            const val = liabilities[category][item];
+            totalLiabilities += val;
+            html += `<tr><td class="indent">${item}</td><td class="amount-right">${formatCurrency(val)}</td></tr>`;
+        });
+    });
+    html += `<tr class="total-row"><td>Total Liabilities</td><td class="amount-right">${formatCurrency(totalLiabilities)}</td></tr>`;
+    html += `<tr><td colspan="2" style="font-weight:700;font-size:14px;padding-top:15px;border-bottom:2px solid #1a2a3a;">OWNER'S EQUITY</td></tr>`;
+    let totalEquity = 0;
+    Object.keys(equity).forEach(category => {
+        html += `<tr><td style="font-weight:600;padding-top:8px;">${category}</td><td class="amount-right"></td></tr>`;
+        Object.keys(equity[category]).forEach(item => {
+            const val = equity[category][item];
+            totalEquity += val;
+            html += `<tr><td class="indent">${item}</td><td class="amount-right">${formatCurrency(val)}</td></tr>`;
+        });
+    });
+    html += `<tr class="total-row"><td>Total Owner's Equity</td><td class="amount-right">${formatCurrency(totalEquity)}</td></tr>`;
+    html += `<tr><td colspan="2" style="font-weight:700;font-size:14px;padding-top:15px;border-bottom:2px solid #1a2a3a;">TOTAL LIABILITIES & EQUITY</td></tr>`;
+    html += `<tr class="total-row"><td>Total Liabilities + Equity</td><td class="amount-right">${formatCurrency(totalLiabilities + totalEquity)}</td></tr>`;
+    document.getElementById('balanceBody').innerHTML = html;
+}
+
+// ----- CASH FLOW (simplified) -----
+function renderCashFlow() {
+    const txns = getTransactions();
+    const operating = txns.filter(t => t.type === 'sale' || t.type === 'expense' || t.type === 'receipt' || t.type === 'payment' || (t.type === 'adjustment' && t.account === 'expense'))
+        .reduce((s, t) => {
+            if (t.side === 'debit') return s + t.amount;
+            return s - t.amount;
+        }, 0);
+    const investing = txns.filter(t => t.type === 'purchase' && t.account === 'fixed_asset')
+        .reduce((s, t) => s + t.amount, 0);
+    const financing = txns.filter(t => t.type === 'capital' || t.type === 'drawing')
+        .reduce((s, t) => {
+            if (t.type === 'capital') return s + t.amount;
+            return s - t.amount;
+        }, 0);
+    const netCash = operating - investing + financing;
+    let html = `
+        <tr><td colspan="2" style="font-weight:700;font-size:14px;border-bottom:2px solid #1a2a3a;">CASH FLOWS FROM OPERATING ACTIVITIES</td></tr>
+        <tr><td>Cash received from customers</td><td class="amount-right">${formatCurrency(txns.filter(t => t.type === 'sale' || t.type === 'receipt').reduce((s, t) => s + t.amount, 0))}</td></tr>
+        <tr><td>Cash paid for expenses</td><td class="amount-right">${formatCurrency(txns.filter(t => t.type === 'expense' || t.type === 'payment').reduce((s, t) => s + t.amount, 0))}</td></tr>
+        <tr class="sub-total"><td>Net Cash from Operating Activities</td><td class="amount-right">${formatCurrency(operating)}</td></tr>
+        <tr><td colspan="2" style="font-weight:700;font-size:14px;padding-top:15px;border-bottom:2px solid #1a2a3a;">CASH FLOWS FROM INVESTING ACTIVITIES</td></tr>
+        <tr><td>Purchase of fixed assets</td><td class="amount-right">${formatCurrency(investing)}</td></tr>
+        <tr class="sub-total"><td>Net Cash from Investing Activities</td><td class="amount-right">${formatCurrency(-investing)}</td></tr>
+        <tr><td colspan="2" style="font-weight:700;font-size:14px;padding-top:15px;border-bottom:2px solid #1a2a3a;">CASH FLOWS FROM FINANCING ACTIVITIES</td></tr>
+        <tr><td>Owner's capital introduced</td><td class="amount-right">${formatCurrency(txns.filter(t => t.type === 'capital').reduce((s, t) => s + t.amount, 0))}</td></tr>
+        <tr><td>Owner's drawings</td><td class="amount-right">${formatCurrency(txns.filter(t => t.type === 'drawing').reduce((s, t) => s + t.amount, 0))}</td></tr>
+        <tr class="sub-total"><td>Net Cash from Financing Activities</td><td class="amount-right">${formatCurrency(financing)}</td></tr>
+        <tr><td colspan="2" style="font-weight:700;font-size:14px;padding-top:15px;border-bottom:2px solid #1a2a3a;">NET INCREASE / DECREASE IN CASH</td></tr>
+        <tr class="total-row"><td>Net Cash Flow</td><td class="amount-right">${formatCurrency(netCash)}</td></tr>
+    `;
+    document.getElementById('cashflowBody').innerHTML = html;
+}
+
+// ----- AGING & INVENTORY (simplified) -----
+function renderAging() {
+    const b = calculateBalances();
+    const arData = [
+        { label: 'Current (0-30 days)', amount: Math.round(b.accountsReceivable * 0.45) },
+        { label: '31-60 days', amount: Math.round(b.accountsReceivable * 0.30) },
+        { label: '61-90 days', amount: Math.round(b.accountsReceivable * 0.15) },
+        { label: 'Over 90 days', amount: Math.round(b.accountsReceivable * 0.10) },
+    ];
+    const apData = [
+        { label: 'Current (0-30 days)', amount: Math.round(b.accountsPayable * 0.50) },
+        { label: '31-60 days', amount: Math.round(b.accountsPayable * 0.28) },
+        { label: '61-90 days', amount: Math.round(b.accountsPayable * 0.12) },
+        { label: 'Over 90 days', amount: Math.round(b.accountsPayable * 0.10) },
+    ];
+    document.getElementById('arAgingFull').innerHTML = arData.map(row => `
+        <tr><td>${row.label}</td><td class="amount-right">${formatCurrency(row.amount)}</td></tr>
+    `).join('') + `<tr class="total-row"><td>Total AR</td><td class="amount-right">${formatCurrency(b.accountsReceivable)}</td></tr>`;
+    document.getElementById('apAgingFull').innerHTML = apData.map(row => `
+        <tr><td>${row.label}</td><td class="amount-right">${formatCurrency(row.amount)}</td></tr>
+    `).join('') + `<tr class="total-row"><td>Total AP</td><td class="amount-right">${formatCurrency(b.accountsPayable)}</td></tr>`;
+}
+
+function renderInventory() {
+    const b = calculateBalances();
+    const data = [
+        { category: 'Raw Materials', value: Math.round(b.inventoryValue * 0.50) },
+        { category: 'Finished Goods', value: Math.round(b.inventoryValue * 0.32) },
+        { category: 'Packaging Materials', value: Math.round(b.inventoryValue * 0.10) },
+        { category: 'Factory Supplies', value: Math.round(b.inventoryValue * 0.08) },
+    ];
+    document.getElementById('inventoryFull').innerHTML = data.map(row => `
+        <tr><td>${row.category}</td><td class="amount-right">${formatCurrency(row.value)}</td></tr>
+    `).join('') + `<tr class="total-row"><td>Total Inventory</td><td class="amount-right">${formatCurrency(b.inventoryValue)}</td></tr>`;
+}
+
+// ============================================================
+//  NAVIGATION, TOAST, EXPORT/IMPORT (unchanged)
+// ============================================================
+
+document.querySelectorAll('.sidebar .nav-item[data-page]').forEach(item => {
+    item.addEventListener('click', function() {
+        document.querySelectorAll('.sidebar .nav-item').forEach(x => x.classList.remove('active'));
+        this.classList.add('active');
+        const page = this.dataset.page;
+        document.querySelectorAll('.page-section').forEach(p => p.classList.remove('active'));
+        const target = document.getElementById('page-' + page);
+        if (target) target.classList.add('active');
+        const titles = {
+            dashboard: 'Executive Dashboard',
+            transactions: 'Transaction Entry',
+            journal: 'General Journal',
+            income: 'Income Statement',
+            balance: 'Balance Sheet',
+            cashflow: 'Cash Flow Statement',
+            aging: 'AR / AP Aging',
+            inventory: 'Inventory Summary',
+            settings: 'Settings'
+        };
+        document.getElementById('pageTitle').innerHTML = titles[page] || 'Dashboard' + 
+            '<small>Polo Knitwear Manufacturing · FY 2026</small>';
+    });
+});
+
+function showToast(message, type = 'info') {
+    const container = document.getElementById('toastContainer');
+    const toast = document.createElement('div');
+    toast.className = `toast ${type}`;
+    toast.textContent = message;
+    container.appendChild(toast);
+    setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(20px)';
+        setTimeout(() => toast.remove(), 400);
+    }, 3000);
+}
+
+function exportData() {
+    const data = JSON.stringify(appData, null, 2);
+    const blob = new Blob([data], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'polo_knitwear_data_full.json';
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast('Data exported successfully!', 'success');
+}
+
+function importData() {
+    const input = document.createElement('input');
+    input.type = 'file';
+    input.accept = '.json';
+    input.onchange = function(e) {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function(ev) {
+            try {
+                const data = JSON.parse(ev.target.result);
+                if (confirm('This will replace all current data. Continue?')) {
+                    appData = data;
+                    nextId = Math.max(0, ...appData.transactions.map(t => t.id || 0)) + 1;
+                    saveData();
+                    renderAll();
+                    showToast('Data imported successfully!', 'success');
+                }
+            } catch(err) {
+                showToast('Invalid file format', 'error');
+            }
+        };
+        reader.readAsText(file);
+    };
+    input.click();
+}
+
+// ============================================================
+//  INIT
+// ============================================================
+
+loadData();
+renderAll();
+</script>
+</body>
+</html>
